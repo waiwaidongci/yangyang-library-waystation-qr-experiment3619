@@ -1,0 +1,77 @@
+[
+  {
+    "action": "open-zone-edition",
+    "data": {"scope": "willow-square", "name": "spring", "quota": 2, "at": 10},
+    "expect": {"edition": "spring", "quota": 2, "changed": true}
+  },
+  {
+    "action": "file-zone-ballot",
+    "data": {"scope": "willow-square", "edition": "spring", "branch": "branch-east", "zones": ["east", "west"], "at": 11},
+    "expect": {"branch": "branch-east", "reused": false}
+  },
+  {
+    "action": "file-zone-ballot",
+    "data": {"scope": "willow-square", "edition": "spring", "branch": "branch-west", "zones": ["east", "west"], "at": 11},
+    "expect": {"branch": "branch-west", "reused": false}
+  },
+  {
+    "action": "file-zone-ballot",
+    "data": {"scope": "willow-square", "edition": "spring", "branch": "branch-riverside", "zones": ["east", "west"], "at": 11},
+    "expect": {"branch": "branch-riverside", "reused": false}
+  },
+  {
+    "action": "file-zone-ballot",
+    "data": {"scope": "willow-square", "edition": "spring", "branch": "branch-hill", "zones": ["east", "west"], "at": 11},
+    "expect": {"branch": "branch-hill", "reused": false}
+  },
+  {
+    "action": "file-zone-ballot",
+    "data": {"scope": "willow-square", "edition": "spring", "branch": "branch-south", "zones": ["south"], "at": 11},
+    "expect": {"branch": "branch-south", "reused": false}
+  },
+  {
+    "action": "file-zone-ballot",
+    "data": {"scope": "willow-square", "edition": "spring", "branch": "branch-north", "zones": ["north"], "at": 11},
+    "expect": {"branch": "branch-north", "reused": false}
+  },
+  {
+    "action": "decide-open-zones",
+    "data": {"scope": "willow-square", "at": 20},
+    "expect": {"open_zones": ["east", "west"], "satisfied": true, "total_matches": 8, "covered": 4}
+  },
+  {
+    "action": "read-open-zones",
+    "data": {"scope": "willow-square"},
+    "expect": {"open_zones": ["east", "west"], "share": 3}
+  },
+  {
+    "action": "issue-zone-card",
+    "data": {"scope": "willow-square", "receipt": "ticket-1", "branch": "branch-east", "zone": "east", "at": 30},
+    "expect": {"kind": "text", "edition": "spring"}
+  },
+  {
+    "action": "install-zone-device",
+    "data": {"scope": "willow-square", "edition": "spring", "zone": "east", "at": 31},
+    "expect": {"installed": true, "reused": false}
+  },
+  {
+    "action": "issue-zone-card",
+    "data": {"scope": "willow-square", "receipt": "ticket-2", "branch": "branch-west", "zone": "east", "at": 32},
+    "expect": {"kind": "scan", "edition": "spring"}
+  },
+  {
+    "action": "record-zone-visit",
+    "data": {"scope": "willow-square", "receipt": "ticket-2", "event": "visit-1", "at": 33, "received": 34},
+    "expect": {"recorded": true, "edition": "spring", "zone": "east"}
+  },
+  {
+    "action": "record-zone-visit",
+    "data": {"scope": "willow-square", "receipt": "ticket-2", "event": "visit-1", "at": 33, "received": 34},
+    "expect": {"recorded": false, "edition": "spring"}
+  },
+  {
+    "action": "read-zone-cards",
+    "data": {"scope": "willow-square", "edition": "spring"},
+    "expect": {"visited": ["ticket-2"]}
+  }
+]

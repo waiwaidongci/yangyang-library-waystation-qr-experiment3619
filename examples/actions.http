@@ -140,3 +140,33 @@ Content-Type: application/json
   "camera": true,
   "spaces": 2
 }
+
+###
+
+# 20. 分馆联名开区：开版、送单、定名单（Expected HTTP 200）
+POST {{base}}/v1/actions/open-zone-edition
+Content-Type: application/json
+
+{"scope": "willow-square", "name": "spring", "quota": 2, "at": 200}
+
+###
+
+POST {{base}}/v1/actions/file-zone-ballot
+Content-Type: application/json
+
+{"scope": "willow-square", "edition": "spring", "branch": "branch-east", "zones": ["east", "west"], "at": 201}
+
+###
+
+POST {{base}}/v1/actions/decide-open-zones
+Content-Type: application/json
+
+{"scope": "willow-square", "at": 210}
+
+###
+
+# 21. 回读开区名单（换版期间读到一整版）
+POST {{base}}/v1/actions/read-open-zones
+Content-Type: application/json
+
+{"scope": "willow-square"}

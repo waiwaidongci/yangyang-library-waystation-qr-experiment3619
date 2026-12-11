@@ -9,6 +9,7 @@ python3 --version
 python3 -m unittest
 python3 -m service actions
 python3 -m service --db state/demo.sqlite3 demo
+python3 -m service --db state/demo.sqlite3 demo --scenario fixtures/zone-ballot.json
 python3 -m service --db state/demo.sqlite3 audit
 python3 -m service --db state/demo.sqlite3 snapshot state/demo-backup.sqlite3
 python3 -m service inspect-snapshot state/demo-backup.sqlite3
@@ -47,9 +48,10 @@ service/             业务服务包
     events.py          Attribute feedback and report bounded samples by publication epoch.
     live_sources.py    Keep an ordered live feed with quarantined payloads and source binding epochs.
     strategy.py        Decision inputs, operator previews, and the service-specific policy.
+    zone_ballot.py     Joint branch ballots, edition-gated devices, and card/visit readback.
     workflow.py        Wire the operator's actions to publication, input, and exposure transactions.
-tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
+tests/               领域规则、持久化、HTTP 与 CLI 的回归测试（含 test_zone_ballot.py）
+fixtures/            演示步骤及可复用业务示例输入（含 zone-ballot.json 开区 15 步）
 docs/                API、运维与业务操作步骤
 examples/            可执行的 HTTP 请求样例
 Dockerfile           Python 3.11.2 slim 镜像构建
@@ -63,4 +65,5 @@ Makefile             test、demo 和 run 快捷命令
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
+- [分馆联名开区与发牌](docs/ZONE_BALLOT.md)
 - [备份与恢复](docs/OPERATIONS.md)

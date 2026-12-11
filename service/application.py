@@ -13,15 +13,19 @@ Action = Callable[[sqlite3.Connection, dict], dict]
 
 
 class Application:
-    def __init__(self, path, configure, actions: Mapping[str, Action], replay_actions=None):
+    def __init__(self, path, configure, actions: Mapping[str, Action], replay_actions=None,
+                 read_actions=None):
         self.storage = Storage(path, configure)
         self.actions = dict(actions)
         self.replay_actions = set(self.actions if replay_actions is None else replay_actions)
+        self.read_actions = set(read_actions or ())
 
     def dispatch(self, action, data, request_id=None):
         operation = self.actions.get(action)
         if operation is None:
             raise ServiceError(404, "unknown_action", f"No action named {action}")
+        if action in self.read_actions:
+            return self.read(operation, action, data), False
         if request_id is not None and not REQUEST_ID.fullmatch(request_id):
             raise ServiceError(400, "invalid_request_id", "Use 1–128 identifier characters")
         if action not in self.replay_actions:
@@ -59,6 +63,20 @@ class Application:
                 if getattr(exc, "sqlite_errorname", "") in {"SQLITE_BUSY", "SQLITE_LOCKED"}:
                     raise ServiceError(503, "database_busy", "State is busy. Retry the request.") from exc
                 raise
+
+    def read(self, operation, action, data):
+        """Serve a volatile read from a deferred snapshot without the write lock."""
+        with self.storage.connection() as db:
+            try:
+                db.execute("BEGIN")
+                result = operation(db, data)
+                if not isinstance(result, dict):
+                    raise TypeError(f"Action {action} returned a non-object result")
+                return json.loads(encode(result))
+            except (ValueError, KeyError, TypeError) as exc:
+                raise ServiceError(422, "invalid_action_input", str(exc)) from exc
+            finally:
+                db.rollback()
 
     def recent_actions(self, limit=25):
         with self.storage.connection() as db:

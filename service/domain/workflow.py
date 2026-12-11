@@ -1,5 +1,5 @@
 """Wire the operator's actions to publication, input, and exposure transactions."""
-from . import dispatch, editions, events, live_sources, strategy
+from . import dispatch, editions, events, live_sources, strategy, zone_ballot
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     live_sources.configure(db)
     dispatch.configure(db)
     events.configure(db)
+    zone_ballot.configure(db)
 
 
 def publish(db, data):
@@ -66,7 +67,13 @@ ACTIONS = {
     'unresolved-feedback': lambda db, data: events.unresolved(db, data, strategy),
     'sample-outcomes': lambda db, data: events.sample(db, data, strategy),
 }
+ACTIONS.update(zone_ballot.ACTIONS)
 if strategy.SHADOW:
     ACTIONS['mirror-search-query'] = lambda db, data: dispatch.mirror(db, data, strategy)
 
 REPLAY_ACTIONS = {strategy.ACTIONS[action] for action in ('stage', 'publish', 'bind', 'observe', 'feedback')}
+REPLAY_ACTIONS.update(zone_ballot.REPLAY_ACTIONS)
+
+# Volatile readback served from a deferred snapshot so concurrent readers never
+# queue behind writers during a changeover.
+READ_ACTIONS = zone_ballot.READ_ACTIONS
